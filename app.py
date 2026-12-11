@@ -10,6 +10,8 @@ from charts import CriteriaChart
 from rule_view import RulesView
 from recommendation_view import RecommendationsView
 from report import save_report
+from knowledge_view import KnowledgeView
+from about_view import AboutView, APP_VERSION
 
 class MainWindow(QMainWindow):
     def __init__(self, knowledge_base):
@@ -32,8 +34,8 @@ class MainWindow(QMainWindow):
         self.pages = QStackedWidget()
         self.pages.addWidget(self.create_home_page())
         self.pages.addWidget(self.create_assessment_section())
-        self.pages.addWidget(self.create_page("База знаний", "Критерии оценки, экспертные правила и рекомендации."))
-        self.pages.addWidget(self.create_page("О системе", "Экспертная система предварительной оценки информационной безопасности компьютерных систем."))
+        self.pages.addWidget(KnowledgeView(self.knowledge_base))
+        self.pages.addWidget(AboutView(self.knowledge_base))
         self.navigation.currentRowChanged.connect(self.pages.setCurrentIndex)
         self.navigation.setCurrentRow(0)
         layout.addWidget(self.navigation)
@@ -365,6 +367,7 @@ class MainWindow(QMainWindow):
 def main():
     app = QApplication(sys.argv)
     app.setApplicationName("Эксперт ИБ")
+    app.setApplicationVersion(APP_VERSION)
     try:
         knowledge_base = load_knowledge_base()
     except KnowledgeBaseError as error:
