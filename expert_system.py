@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_KNOWLEDGE_BASE_PATH = Path(__file__).resolve().parent / "knowledge_base.json"
+MAX_KNOWLEDGE_BASE_SIZE = 5 * 1024 * 1024
 
 REQUIRED_SECTIONS = {
     "metadata": dict,
@@ -309,9 +310,12 @@ def load_knowledge_base(
     file_path = Path(path)
 
     try:
-        with file_path.open("r", encoding="utf-8") as file:
-            kb = json.load(file, object_pairs_hook=reject_duplicate_keys,
-                           parse_constant=reject_invalid_constant)
+        with file_path.open("rb") as file:
+            content = file.read(MAX_KNOWLEDGE_BASE_SIZE + 1)
+            require(len(content) <= MAX_KNOWLEDGE_BASE_SIZE,
+                    "Размер файла базы знаний превышает допустимые 5 МиБ.")
+            kb = json.loads(content.decode("utf-8"), object_pairs_hook=reject_duplicate_keys,
+                            parse_constant=reject_invalid_constant)
     except FileNotFoundError as error:
         raise KnowledgeBaseError(f"Файл базы знаний не найден: {file_path}") from error
     except json.JSONDecodeError as error:
@@ -413,7 +417,7 @@ def explain_criteria(answers: dict[str, float], kb: dict[str, Any]) -> list[dict
             "value": value,
             "score": score,
             "deficit": c["weight"] - score,
-            "description": c["conditions"][f"{value:g}"],
+            "description": c["conditions"][f"{abs(value):g}"],
         })
 
     return results

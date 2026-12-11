@@ -290,16 +290,30 @@ class MainWindow(QMainWindow):
         if self.result is None:
             QMessageBox.warning(self, "Сохранение отчета", "Сначала выполните экспертную оценку.")
             return
-        path, _ = QFileDialog.getSaveFileName(self, "Сохранение отчета", "Отчет_Эксперт_ИБ.pdf", "PDF (*.pdf)")
-        if not path:
+
+        dialog = QFileDialog(self, "Сохранение отчета")
+        dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
+        dialog.setFileMode(QFileDialog.FileMode.AnyFile)
+        dialog.setNameFilter("PDF (*.pdf)")
+        dialog.setDefaultSuffix("pdf")
+        dialog.setOption(QFileDialog.Option.DontConfirmOverwrite, False)
+        dialog.selectFile("Отчет_Эксперт_ИБ.pdf")
+
+        if not dialog.exec():
             return
+
+        path = dialog.selectedFiles()[0]
+
         if not path.lower().endswith(".pdf"):
-            path += ".pdf"
+            QMessageBox.warning(self, "Сохранение отчета", "Укажите файл с расширением .pdf.")
+            return
+
         try:
             save_report(path, self.result, self.knowledge_base)
         except Exception as error:
             QMessageBox.critical(self, "Ошибка сохранения", str(error))
             return
+
         self.statusBar().showMessage("Отчет успешно сохранен")
         QMessageBox.information(self, "Сохранение отчета", "PDF-отчет успешно сохранен.")
 
